@@ -5,66 +5,27 @@
 #include <algorithm>
 
 
-
-
-
-
-
-
-int main(const int argc, const char** argv) {
-  using namespace std;
-  using namespace com_masaers;
-  
-  sudoku_board<> board;
-  pseudoku_solver<> solve;
-  // trialanderror_solver trialanderror;
-  // exhaustive_solver exhaustive;
+int main(const int argc, const char** argv)
+{
+  com::masaers::pseudoku::sudoku_board<> board;
+  com::masaers::pseudoku::pseudoku_solver<> solve;
   int tried_cells = 0;
 
-  board.read(cin, back_inserter(solve.agenda()));
+  board.read(std::cin, back_inserter(solve.agenda()));
   if (! board.valid()) {
-    cout << "Provided board not valid." << endl;
+    std::cout << "Provided board not valid." << std::endl;
   }
   solve.clear_agenda(board);
-  cout << board << endl;
-
-  // solve.clear_agenda(board);
-  // cout << "Board is " << (board.valid() ? "" : "in") << "valid." << endl;
-  // cout << board << endl;
-  // while (board.valid() && ! board.solved()) {
-  //   brute_force(board);
-  //   ++brute_forced_cells;
-  // }
-  // cout << "Board is " << (board.valid() ? "" : "in") << "valid." << endl;
-  // cout << board << endl;
-
-  // exhaustive(board);
-  // while (board.valid() && ! board.solved()) {
-  //   try {
-  //     sudoku_board b(board);
-  //     solve(b);
-  //     cout << "Pseudoku: board is " << (b.valid() ? "" : "in") << "valid." << endl;
-  //     cout << b << endl;
-  //     board = b;
-  //   } catch (...) {
-  //   }
-  //   if (! board.solved()) {
-  //     //exhaustive(board);
-  //     trialanderror(board);
-  //     ++tried_cells;
-  //     cout << "Board is " << (board.valid() ? "" : "in") << "valid." << endl;
-  //     cout << board << endl;
-  //   }
-  // }
+  std::cout << board << std::endl;
   
   if (board.valid() && board.solved()) {
-    cout << "Found a solution!";
+    std::cout << "Found a solution!";
     if (tried_cells > 0) {
-      cout << " (" << tried_cells
+      std::cout << " (" << tried_cells
            << " cell" << (tried_cells > 1 ? "s" : "")
            << " had to be solved by trial and error)";
     }
-    cout << endl;
+    std::cout << std::endl;
   }
   return board.valid() ? EXIT_SUCCESS : EXIT_FAILURE;
 }

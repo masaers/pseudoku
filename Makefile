@@ -7,11 +7,11 @@
 # Settings
 #
 
-CXXFLAGS+=-Wall -pedantic -std=c++11 -g -O3
+CXXFLAGS+=-Wall -pedantic -std=c++20 -g -O3 -mavx
 LDFLAGS=
 
 PROG_NAMES=
-TEST_NAMES=sudoku pseudoku
+TEST_NAMES=solve pseudoku
 
 #
 # Derived settings
@@ -19,9 +19,8 @@ TEST_NAMES=sudoku pseudoku
 
 # List of binaries that needs to be built
 BIN_NAMES=$(PROG_NAMES) $(TEST_NAMES)
-
 # Object files are c++ sources that do not result in stand alone binaries
-OBJECTS=$((filter-out $(BIN_NAMES:%=%.cpp),$(wildcard *.cpp)):%.cpp=build/obj/%.o)
+OBJECTS=$(patsubst %.cpp,build/obj/%.o,$(filter-out $(BIN_NAMES:%=%.cpp),$(wildcard *.cpp)))
 
 
 #
@@ -31,7 +30,7 @@ OBJECTS=$((filter-out $(BIN_NAMES:%=%.cpp),$(wildcard *.cpp)):%.cpp=build/obj/%.
 # Clear default suffix rules
 .SUFFIXES :
 # Keep STAMPs and dependencies between calls
-.PRECIOUS : %/.STAMP build/dep/%.d build/obj/%.o
+.PRECIOUS : build/dep/%.d build/obj/%.o
 
 all : binaries
 
@@ -43,14 +42,18 @@ test : $(TEST_NAMES:%=build/test/%.out)
 	else echo "\n[ALL TESTS PASSED]\n"; \
 	fi
 
-build/bin/% : build/obj/%.o $(OBJECTS) build/bin/.STAMP
-	$(CXX) $(LDFLAGS) $< $(OBJECTS) -o $@
+build/bin/% : build/obj/%.o $(OBJECTS)
+	@mkdir -pv $(@D)
+	$(CXX) $(LDFLAGS) $(OBJECTS) $< -o $@
 
-build/obj/%.o : %.cpp build/obj/.STAMP build/dep/.STAMP
+build/obj/%.o : %.cpp
+	@mkdir -pv $(@D)
+	@mkdir -pv $(@D:%/obj=%/dep)
 	$(CXX) $(CXXFLAGS) -MM -MT '$@' $< > $(@:build/obj/%.o=build/dep/%.d)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-build/test/%.out : build/bin/% build/test/.STAMP
+build/test/%.out : build/bin/%
+	@mkdir -pv $(@D)
 	@if [ -e $@ ]; then \
 	( cp $@ $@.old; \
           $< &> $@; \
@@ -63,16 +66,13 @@ build/test/%.out : build/bin/% build/test/.STAMP
           echo "WARNING: No regression test: $<" >> build/test/.ERROR ) \
 	fi
 
-%/.STAMP :
-	@mkdir -pv $(@D)
-	@touch $@
-
 clean :
-	@rm -rf build/dep build/obj build/bin
-	@rm -f *~
+	@rm -rfv build/dep build/obj build/bin
+	@rm -fv *~
 
 cleaner : clean
-	@rm -rf build
+	@rm -rfv build
 
 -include $(wildcard build/dep/*.d)
 
+echo-%: ; @echo $*=${$*}

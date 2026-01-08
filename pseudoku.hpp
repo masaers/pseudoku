@@ -1,14 +1,13 @@
-#ifndef COM_MASAERS_PSEUDOKU_HPP
-#define COM_MASAERS_PSEUDOKU_HPP
+#pragma once
 #include "sudoku.hpp"
 #include <unordered_map>
 #include <unordered_set>
 #include <deque>
 #include <array>
 
-namespace com_masaers {
+namespace com::masaers::pseudoku {
   /**
-     My sudoku solver
+   * My sudoku solver
    */
   template<typename Layout = sudoku_layout<3, 3> >
   class pseudoku_solver {
@@ -22,14 +21,13 @@ namespace com_masaers {
       }
     }
     void process_row(sudoku_board<Layout>& board, const int row) {
-      using namespace std;
       typedef typename sudoku_board<Layout>::cell_type cell_type;
       auto solved_it = back_inserter(agenda_m);
       // Analyze row
-      std::array<cell_type, board.L::N> backward;
+      std::array<cell_type, board.L.N> backward;
       std::array<cell_type, board.L.HOUSES_PER_ROW> field_out;
       std::array<cell_type, board.L.HOUSES_PER_ROW> field_in;
-      unordered_map<cell_type, unordered_set<int> > uniq_sets;
+      std::unordered_map<cell_type, std::unordered_set<int> > uniq_sets;
       for (int c = 0; c < board.L.N; ++c) {
         const int pos = board.L.pos_of_rowcol(row, c);
         const cell_type& cell = board[pos];
@@ -79,14 +77,13 @@ namespace com_masaers {
       }
     }
     void process_column(sudoku_board<Layout>& board, const int col) {
-      using namespace std;
       typedef typename sudoku_board<Layout>::cell_type cell_type;
       auto solved_it = back_inserter(agenda_m);
       // Analyze column
       cell_type backward[board.L.N];
       cell_type field_out[board.L.HOUSES_PER_COL];
       cell_type field_in[board.L.HOUSES_PER_COL];
-      unordered_map<cell_type, unordered_set<int> > uniq_sets;
+      std::unordered_map<cell_type, std::unordered_set<int> > uniq_sets;
       for (int c = 0; c < board.L.N; ++c) {
         const int pos = board.L.pos_of_rowcol(c, col);
         const cell_type& cell = board[pos];
@@ -136,7 +133,6 @@ namespace com_masaers {
       }
     }
     void process_field(sudoku_board<Layout>& board, const int field) {
-      using namespace std;
       typedef typename sudoku_board<Layout>::cell_type cell_type;
       auto solved_it = back_inserter(agenda_m);
       // Analyze field
@@ -172,7 +168,5 @@ namespace com_masaers {
   protected:
     agenda_type agenda_m;
   }; // pseudoku_solver
-} // namespace com_masaers
 
-
-#endif
+} // namespace com::masaers::pseudoku
